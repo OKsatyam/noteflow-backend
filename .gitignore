@@ -1,0 +1,28 @@
+# NoteFlow Backend - Git-Ignore
+# Core Dependencies
+node_modules/
+
+# Build & Output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.production
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Runtime/Debug
+pids/
+*.pid
+*.seed
+.npm
