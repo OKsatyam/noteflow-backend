@@ -7,6 +7,7 @@ import userRoutes from "./routes/v1/user.routes";
 import uploadRoutes from "./routes/v1/upload.routes";
 import { errorHandler } from "./middleware/error.middleware";
 
+
 const app = express();
 
 app.use(cors({ origin: "http://localhost:3000", credentials: true }));
@@ -21,6 +22,13 @@ app.use("/api/v1/folders", folderRoutes);
 app.use("/api/v1/public", publicRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/upload", uploadRoutes);
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "https://noteflow-frontend-seven.vercel.app"
+  ],
+  credentials: true,
+}))
 
 // Error handler MUST be after all routes
 app.use(errorHandler);
