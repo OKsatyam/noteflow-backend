@@ -2,11 +2,12 @@ import mongoose from "mongoose";
 
 const connectDB = async (): Promise<void> => {
   try {
-    let mongoUri = process.env.MONGO_URI;
-    if (!mongoUri || mongoUri === "undefined" || mongoUri === "null") {
-      mongoUri = "mongodb://localhost:27017/noteflow";
+    const mongoUri = process.env.MONGO_URI;
+
+    if (!mongoUri) {
+      throw new Error("MONGO_URI environment variable is not set");
     }
-    
+
     const conn = await mongoose.connect(mongoUri);
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error: any) {
