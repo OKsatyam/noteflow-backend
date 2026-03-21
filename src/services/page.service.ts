@@ -70,7 +70,28 @@ export const updatePageService = async (
   }
 
   // Only update allowed fields explicitly — never trust raw body
-  if (body.title !== undefined) page.title = body.title;
+  if (body.title !== undefined && body.title !== page.title) {
+    page.title = body.title;
+
+    // Only update slug if the page has not been published yet
+    if (page.status !== "published") {
+      const slug = slugify(page.title || "Untitled", { lower: true, strict: true });
+      let finalSlug = slug;
+      let counter = 1;
+      while (
+        await Page.findOne({
+          userId: page.userId,
+          slug: finalSlug,
+          _id: { $ne: page._id }, // exclude self
+        })
+      ) {
+        finalSlug = `${slug}-${counter}`;
+        counter++;
+      }
+      page.slug = finalSlug;
+    }
+  }
+
   if (body.content !== undefined) page.content = body.content;
   if (body.icon !== undefined) page.icon = body.icon;
   if (body.coverImage !== undefined) page.coverImage = body.coverImage;
@@ -339,13 +360,13 @@ export const getPublicPageService = async (
     throw new AppError("User not found", 404);
   }
 
-  // find published page by userId + slug
+  // find published page by userId + slug, populating author info for public view
   const page = await Page.findOne({
     userId: user._id,
     slug,
     status: "published",
     isDeleted: false,
-  });
+  }).populate("userId", "name username");
 
   if (!page) {
     throw new AppError("Page not found", 404);
