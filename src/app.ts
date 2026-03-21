@@ -9,62 +9,41 @@ import { errorHandler } from "./middleware/error.middleware";
 
 const app = express();
 
-// CORS configuration
 const allowedOrigins = [
   "http://localhost:3000",
   "https://noteflow-frontend-seven.vercel.app",
 ];
 
-console.log("=== APP INIT: Setting up CORS configurations ===");
-
-const corsOptions: cors.CorsOptions = {
-  origin: function (origin, callback) {
-    console.log(`[CORS Request] Origin: ${origin || 'NO_ORIGIN'}`);
-    
-    // Allow requests with no origin (Postman, mobile apps, server-to-server)
-    if (!origin) {
-      console.log("[CORS] No origin — allowing request");
-      return callback(null, true);
-    }
-    
-    // Allow explicitly defined origins
-    if (allowedOrigins.includes(origin)) {
-      console.log(`[CORS] Origin allowed: ${origin}`);
-      return callback(null, true);
-    }
-    
-    console.error(`[CORS Error] Origin BLOCKED: ${origin}`);
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
-  },
-  credentials: true, // required for cookies/sessions
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-};
-
-app.use(cors(corsOptions));
-
-// Handle ALL preflight OPTIONS requests before registering any specific routes
-app.options("*", cors(corsOptions));
+app.use(
+  cors({
+    origin: function (origin: string | undefined, callback: Function) {
+      // Allow Postman and server-to-server requests
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked: ${origin}`));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
+  })
+);
 
 app.use(express.json());
-console.log("=== APP INIT: Express JSON parser initialized ===");
 
-// Health check endpoint
 app.get("/", (req, res) => {
-  console.log("[GET /] Health check endpoint hit");
   res.send("NoteFlow API running");
 });
 
-// Register API routes
-console.log("=== APP INIT: Registering API Routes ===");
 app.use("/api/v1/pages", pageRoutes);
 app.use("/api/v1/folders", folderRoutes);
 app.use("/api/v1/public", publicRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/upload", uploadRoutes);
 
-// Global Error Handler
 app.use(errorHandler);
-console.log("=== APP INIT: Global Error handler registered ===");
 
 export default app;
